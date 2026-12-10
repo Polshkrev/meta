@@ -89,7 +89,6 @@ namespace meta
         {
             result.push_back(iterator->first);
         }
-        result.shrink_to_fit();
         return result;
     }
 
@@ -108,7 +107,6 @@ namespace meta
         {
             result.push_back(__command_strings.at(value));
         }
-        result.shrink_to_fit();
         return result;
     }
 
@@ -126,7 +124,6 @@ namespace meta
         {
             result.push_back(__string_commands.at(std::string(argv[index])));
         }
-        result.shrink_to_fit();
         return result;
     }
 }
