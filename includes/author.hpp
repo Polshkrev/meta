@@ -4,8 +4,6 @@
 #include <string> // std::string
 #include <optional> // std::optional
 
-#include <rfl/Ref.hpp> // rfl::Ref
-
 namespace meta
 {
     /**
@@ -16,12 +14,12 @@ namespace meta
         /**
          * @brief Name of the author.
          */
-        const rfl::Ref<std::string> name;
+        std::string name;
 
         /**
          * @brief Optional email value of the author.
          */
-        std::optional<const rfl::Ref<std::string>> email;
+        std::optional<std::string> email;
     };
 }
 

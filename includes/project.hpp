@@ -6,9 +6,7 @@
 
 #include <author.hpp> // meta::author_t
 #include <command.hpp> // meta::command_t
-#include "version.hpp" // meta::version_t
-
-#include <rfl/Ref.hpp> // rfl::Ref
+#include <version.hpp> // meta::version_t
 
 namespace meta
 {
@@ -34,27 +32,27 @@ namespace meta
         /**
          * @brief Name of the project.
          */
-        const rfl::Ref<std::string> name;
+        std::string name;
 
         /**
          * @brief Description of the project.
          */
-        const rfl::Ref<std::string> description;
+        std::string description;
 
         /**
          * @brief Author of the project.
          */
-        const rfl::Ref<author_t> author;
+        author_t author;
 
         /**
          * @brief Type of the project.
          */
-        const rfl::Ref<type_t> type;
+        type_t type;
 
         /**
          * @brief Optional version information of the project.
          */
-        std::optional<const rfl::Ref<version_t>> version;
+        std::optional<version_t> version;
     };
 }
 

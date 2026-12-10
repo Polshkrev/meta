@@ -2,7 +2,7 @@
 
 #include <sstream> // std::stringstream
 
-#include <stdexcept>
+#include <stdexcept> // std::overflow_error, std::underflow_error, std::runtime_error, std::logic_error
 
 namespace
 {
@@ -16,14 +16,14 @@ namespace
     {
         if (version.name.has_value())
         {
-            stream << (*version.name.value()) << ": ";
+            stream << version.name.value() << ": ";
         }
 
         stream << static_cast<std::uint16_t>(version.major.value_or(0)) << "." << static_cast<std::uint16_t>(version.minor.value_or(0)) << "." << static_cast<std::uint16_t>(version.patch.value_or(0));
 
         if (version.description.has_value())
         {
-            stream << " - " << *(version.description.value());
+            stream << " - " << version.description.value();
         }
 
         if (newline)
@@ -157,21 +157,11 @@ namespace meta
      * @brief Obtain a string representation of the version object.
      * @returns A string representing a semantic version.
      */
-    std::string version_t::_string(void) const noexcept
+    std::string version_t::to_string(void) const noexcept
     {
         std::stringstream result = std::stringstream();
         _version_print(result, *this, false);
         return result.str();
-    }
-
-    /**
-     * @brief Obtain a string representation of the version object.
-     * @returns A string representing a semantic version.
-     */
-    const char *version_t::to_string(void) const noexcept
-    {
-        std::string string = _string();
-        return string.c_str();
     }
 
     /**

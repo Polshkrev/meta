@@ -9,9 +9,8 @@
 #include <string> // std::string
 #include <vector> // std::vector
 #include <optional> // std::optional
+#include <string_view> // std::string_view
 #include <unordered_map> // std::unordered_map
-
-#include <rfl/Ref.hpp> // rfl::Ref
 
 namespace meta
 {
@@ -23,37 +22,37 @@ namespace meta
         /**
          * @brief Information about a project within a programme.
          */
-        const rfl::Ref<project_t> project;
+        project_t project;
 
         /**
          * @brief Optional license value of the programme.
          */
-        std::optional<const rfl::Ref<license_t>> license;
+        std::optional<license_t> license;
 
         /**
          * @brief Optional tags of a programme.
          */
-        std::optional<const rfl::Ref<std::vector<std::string>>> tags;
+        std::optional<std::vector<std::string>> tags;
 
         /**
          * @brief Optional contributors to a programme.
          */
-        std::optional<const rfl::Ref<std::vector<author_t>>> contributors;
+        std::optional<std::vector<author_t>> contributors;
 
         /**
          * @brief Optional path values of a programme.
          */
-        std::optional<const rfl::Ref<std::unordered_map<std::string, std::string>>> paths;
+        std::optional<std::unordered_map<std::string, std::string>> paths;
 
         /**
          * @brief Optional url values of a programme.
          */
-        std::optional<const rfl::Ref<std::unordered_map<std::string, std::string>>> urls;
+        std::optional<std::unordered_map<std::string, std::string>> urls;
 
         /**
          * @brief Optional command values of a programme.
          */
-        std::optional<const rfl::Ref<std::unordered_map<std::string, std::vector<std::string>>>> commands;
+        std::optional<std::unordered_map<std::string, std::vector<std::string>>> commands;
 
         /**
          * @brief Obtain a command of a programme based on its given type.
@@ -88,6 +87,6 @@ namespace meta
      * @returns A vector of string representation of each of the given command type intents.
      * @returns If the given span of intent values is empty, an empty vector of strings is returned.
      */
-    std::vector<std::string> intents(std::span<command_t::type_t> values);
+    std::vector<std::string_view> intents(std::span<command_t::type_t> values);
 }
 #endif // PROGRAMME_HPP_

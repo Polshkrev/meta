@@ -31,12 +31,12 @@ namespace meta
         /**
          * @brief Type of the license.
          */
-        const rfl::Ref<type_t> type;
+        type_t type;
 
         /**
          * @brief Path where the license file is located.
          */
-        const rfl::Ref<std::string> path;
+        std::string path;
 
         /**
          * @brief Read the license file.
