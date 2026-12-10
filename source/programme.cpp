@@ -12,7 +12,7 @@ namespace
     /**
      * @brief Mapping of string literals to their respective command types.
      */
-    static const std::unordered_map<std::string, meta::command_t::type_t> __string_commands =
+    static const std::unordered_map<std::string_view, meta::command_t::type_t> __string_commands =
     {
         {"build", meta::command_t::type_t::BUILD},
         {"run", meta::command_t::type_t::RUN},
@@ -27,7 +27,7 @@ namespace
     /**
      * @brief Mapping of command types to their respective string literals.
      */
-    static const std::unordered_map<meta::command_t::type_t, std::string> __command_strings =
+    static const std::unordered_map<meta::command_t::type_t, std::string_view> __command_strings =
     {
         {meta::command_t::type_t::BUILD, "build"},
         {meta::command_t::type_t::RUN, "run"},
@@ -55,9 +55,9 @@ namespace meta
     {
         if (!commands.has_value())
         {
-            throw polutils::ValueError("No commands have been defined for the programme: %s.", project->name->c_str());
+            throw polutils::ValueError("No commands have been defined for the programme: %s.", project.name.c_str());
         }
-        rfl::Ref<std::unordered_map<std::string, std::vector<std::string>>> value = commands.value();
+        const std::unordered_map<std::string, std::vector<std::string>> &value = commands.value();
         if (!__command_strings.contains(intent))
         {
             throw polutils::ValueError("The given intent is not mapped to a string representation.");
@@ -66,11 +66,13 @@ namespace meta
         {
             throw polutils::ValueError("The given intent is not defined.");
         }
-        else if (!value->contains(__command_strings.at(intent)))
+        else if (!value.contains(std::string(__command_strings.at(intent))))
         {
-            throw polutils::ValueError("'%s' is not defined for the programme: '%s'.", __command_strings.at(intent).c_str(), project->name->c_str());
+            throw polutils::ValueError("'%s' is not defined for the programme: '%s'.", __command_strings.at(intent).data(), project.name.c_str());
         }
-        return command_t(intent, value->at(__command_strings.at(intent)));
+        std::string_view intent_string = __command_strings.at(intent);
+        std::vector<std::string> values = value.at(std::string(intent_string));
+        return command_t(intent, values);
     }
 
     /**
@@ -82,10 +84,9 @@ namespace meta
     {
         if (!commands) return std::vector<std::string>();
         std::vector<std::string> result = std::vector<std::string>();
-        std::unordered_map<std::string, std::vector<std::string>> mapping = *(*commands);
-        result.reserve(mapping.size());
+        result.reserve(commands->size());
         std::unordered_map<std::string, std::vector<std::string>>::const_iterator iterator;
-        for (iterator = mapping.cbegin(); iterator != mapping.cend(); ++iterator)
+        for (iterator = commands->cbegin(); iterator != commands->cend(); ++iterator)
         {
             result.push_back(iterator->first);
         }
@@ -98,10 +99,10 @@ namespace meta
      * @returns A vector of string representation of each of the given command type intents.
      * @returns If the given span of intent values is empty, an empty vector of strings is returned.
      */
-    std::vector<std::string> intents(std::span<command_t::type_t> values)
+    std::vector<std::string_view> intents(std::span<command_t::type_t> values)
     {
-        if (values.empty()) return std::vector<std::string>();
-        std::vector<std::string> result = std::vector<std::string>();
+        if (values.empty()) return std::vector<std::string_view>();
+        std::vector<std::string_view> result = std::vector<std::string_view>();
         result.reserve(values.size());
         for (const command_t::type_t &value : values)
         {

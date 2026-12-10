@@ -1,5 +1,7 @@
 #include <meta.hpp>
 
+#include <string_view> // std::string_view
+
 #include <algorithm> // std::find
 
 #include <rfl/toml.hpp> // rfl::toml::load
@@ -10,7 +12,7 @@ namespace
      * @brief Determine if any of the given needle values are contained within the haystack.
      * @returns True if any of the given needle values are contained within the haystack, else false.
      */
-    bool __contains_intent(std::span<std::string> needle, std::span<std::string> haystack)
+    bool __contains_intent(std::span<std::string_view> needle, std::span<std::string> haystack)
     {
         for (std::size_t i = 0; i < needle.size(); ++i)
         {
@@ -102,13 +104,13 @@ namespace
     void __validate_intents(const meta::programme_t &programme, std::span<meta::command_t::type_t> intents)
     {
         std::vector<std::string> commands = programme.available_commands();
-        const std::string &name = *programme.project->name;
+        const std::string &name = programme.project.name;
         if (intents.empty()) return;
         else if (commands.empty())
         {
             throw std::runtime_error("No commands have been defined for '" + name + "'.");
         }
-        std::vector<std::string> intent_values = meta::intents(intents);
+        std::vector<std::string_view> intent_values = meta::intents(intents);
         if (__contains_intent(intent_values, commands)) return;
         throw std::runtime_error("An unknown intent has been passed to '" + name + "'.\nAvailable Commands: " + meta::available_commands(commands));
     }
@@ -231,9 +233,9 @@ namespace meta
      * @returns A programme loaded from the given filename.
      * @exception If the given filename can not be loaded, a `std::runtime_error` is thrown.
      */
-    programme_t load_file(const std::string &filename)
+    programme_t load_file(std::string_view filename)
     {
-        rfl::Result<programme_t> file = rfl::toml::load<programme_t>(filename);
+        rfl::Result<programme_t> file = rfl::toml::load<programme_t>(filename.data());
         try
         {
             return file.value();
@@ -249,7 +251,7 @@ namespace meta
      * @param commands Vector of string representations of the commands passed to the programme.
      * @returns A flattened string representation of the given string commands.
      */
-    std::string available_commands(std::vector<std::string> commands)
+    std::string available_commands(std::span<std::string> commands)
     {
         if (commands.empty()) return "[]";
         std::stringstream buffer = std::stringstream();

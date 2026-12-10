@@ -7,8 +7,6 @@
 #include <optional> // std::optional
 #include <cstdint> // std::uint8_t, std::uint16_t, UINT8_MAX
 
-#include <rfl/Ref.hpp> // rfl::Ref
-
 namespace meta
 {
     /**
@@ -78,15 +76,7 @@ namespace meta
          * @brief Obtain a string representation of the version object.
          * @returns A string representing a semantic version.
          */
-        const char *to_string(void) const noexcept;
-
-        protected:
-            /**
-             * @brief Obtain a string representation of the version object.
-             * @returns A string representing a semantic version.
-             */
-            std::string _string(void) const noexcept;
-
+        std::string to_string(void) const noexcept;
         public:
             /**
              * @brief Major value of the version.
@@ -106,12 +96,12 @@ namespace meta
             /**
              * @brief Name value of the version.
              */
-            std::optional<const rfl::Ref<std::string>> name;
+            std::optional<std::string> name;
 
             /**
              * @brief Description value of the version.
              */
-            std::optional<const rfl::Ref<std::string>> description;
+            std::optional<std::string> description;
     };
 
     /**
