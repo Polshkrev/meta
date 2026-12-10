@@ -22,5 +22,5 @@ repository = "https://github.com/Polshkrev/meta"
 [commands]
 script = ["bin/build", "-release", "-name", "meta"]
 run = ["bin/test.exe"]
-build = ["go", "build", "-o", "bin/meta.exe", "cmd/meta.go"]
+build = ["go", "build", "-o", "bin/test.exe", "cmd/test.go"]
 tidy = ["go", "mod", "tidy"]
