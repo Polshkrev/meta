@@ -102,19 +102,14 @@ namespace
     void __validate_intents(const meta::programme_t &programme, std::span<meta::command_t::type_t> intents)
     {
         std::vector<std::string> commands = programme.available_commands();
-
         const std::string &name = *programme.project->name;
-
         if (intents.empty()) return;
         else if (commands.empty())
         {
             throw std::runtime_error("No commands have been defined for '" + name + "'.");
         }
-
         std::vector<std::string> intent_values = meta::intents(intents);
-
         if (__contains_intent(intent_values, commands)) return;
-
         throw std::runtime_error("An unknown intent has been passed to '" + name + "'.\nAvailable Commands: " + meta::available_commands(commands));
     }
 
@@ -140,7 +135,6 @@ namespace
         }
         results.reserve(intents.size());
         __gather_intents_async(programme, intents, results);
-        results.shrink_to_fit();
         return results;
     }
 
@@ -217,7 +211,6 @@ namespace
             std::fprintf(stderr, "RuntimeError: %s\n", error.what());
             return false;
         }
-        return true;
     }
 
     /**
