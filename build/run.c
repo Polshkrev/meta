@@ -1,4 +1,5 @@
 #define COMMAND_IMPLEMENTATION
+#define HEAP_IMPLEMENTATION
 #include "Kada/command.h"
 
 #define FLAG_IMPLEMENTATION

@@ -1,4 +1,5 @@
 #define PROGRAMME_IMPLEMENTATION
+#define HEAP_IMPLEMENTATION
 #include "Kada/programme.h"
 
 #define FLAG_IMPLEMENTATION
