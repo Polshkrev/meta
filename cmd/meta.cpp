@@ -17,12 +17,12 @@ bool handle_flags(const meta::programme_t &programme, bool license, bool version
     if (!license && !version) return true;
     else if (license)
     {
-        std::cout << (*programme.license)->read();
+        std::cout << programme.license->read();
         return false;
     }
     else if (version)
     {
-        std::cout << (*programme.project->version)->to_string() << "\n";
+        std::cout << programme.project.version->to_string() << "\n";
         return false;
     }
     return true;
