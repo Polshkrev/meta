@@ -3,6 +3,7 @@
 
 #include <string> // std::string
 #include <vector> // std::vector
+#include <span> // std::span
 #include <optional> // std::optional
 #include <string_view> // std::string_view
 
@@ -41,7 +42,7 @@ namespace meta
          * @param type Initial type of the command.
          * @param arguments Full command-line of the command to run.
          */
-        command_t(type_t type, const std::vector<std::string> &arguments) noexcept;
+        command_t(type_t type, std::span<std::string> arguments) noexcept;
 
         /**
          * @brief Append a temporary string command-line.
@@ -81,13 +82,13 @@ namespace meta
          * @returns A c-string representation of the entire command.
          * @note At the moment, there is a dangling pointer due to the way a c-string is obtained.
          */
-        const char *to_string(void) const noexcept;
+        std::string to_string(void) const noexcept;
 
         /**
          * @brief Obtain the first element or executable of the command.
          * @returns A view into the first element of the command.
          */
-        const std::string &head(void) const noexcept;
+        std::string_view head(void) const noexcept;
 
         /**
          * @brief Obtain all the arguments of the command without the executable.

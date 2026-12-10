@@ -77,7 +77,7 @@ process_t __command_run_async(const meta::command_t &command)
     __assign_start_info(start_info);
     PROCESS_INFORMATION process_info;
     ZeroMemory(&process_info, sizeof(PROCESS_INFORMATION));
-    BOOL success = CreateProcess(nullptr, const_cast<char *>(command.to_string()), nullptr, nullptr, TRUE, 0, nullptr, nullptr, &start_info, &process_info);
+    BOOL success = CreateProcess(nullptr, command.to_string().data(), nullptr, nullptr, TRUE, 0, nullptr, nullptr, &start_info, &process_info);
     if (!success) return INVALID_PROCESS;
     else if (!process_close(process_info.hThread)) return INVALID_PROCESS;
     return process_info.hProcess;
@@ -100,7 +100,7 @@ namespace meta
      * @param type Initial type of the command.
      * @param arguments Full command-line of the command to run.
      */
-    command_t::command_t(type_t type, const std::vector<std::string> &arguments) noexcept : __type(type), __items(arguments) {}
+    command_t::command_t(type_t type, std::span<std::string> arguments) noexcept : __type(type), __items(arguments.begin(), arguments.end()) {}
 
     /**
      * @brief Append a temporary string command-line.
@@ -163,16 +163,16 @@ namespace meta
      * @returns A c-string representation of the entire command.
      * @note At the moment, there is a dangling pointer due to the way a c-string is obtained.
      */
-    const char *command_t::to_string(void) const noexcept
+    std::string command_t::to_string(void) const noexcept
     {
-        return _flatten(__items, ' ').c_str();
+        return _flatten(__items, ' ');
     }
 
     /**
      * @brief Obtain the first element or executable of the command.
      * @returns A view into the first element of the command.
      */
-    const std::string &command_t::head(void) const noexcept
+    std::string_view command_t::head(void) const noexcept
     {
         return __items.at(0);
     }

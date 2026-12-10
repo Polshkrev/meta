@@ -27,14 +27,14 @@ namespace meta
      * @returns A programme loaded from the given filename.
      * @exception If the given filename can not be loaded, a `std::runtime_error` is thrown.
      */
-    programme_t load_file(const std::string &filename);
+    programme_t load_file(std::string_view filename);
 
     /**
      * @brief Flatten a given vector of string commands.
      * @param commands Vector of string representations of the commands passed to the programme.
      * @returns A flattened string representation of the given string commands.
      */
-    std::string available_commands(std::vector<std::string> commands);
+    std::string available_commands(std::span<std::string> commands);
 
     /**
      * @brief Run a given programme.
