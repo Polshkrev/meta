@@ -3,8 +3,6 @@
 
 #include <string> // std::string
 
-#include <rfl/Ref.hpp> // rfl::Ref
-
 namespace meta
 {
     /**
