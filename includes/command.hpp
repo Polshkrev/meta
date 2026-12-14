@@ -29,7 +29,12 @@ namespace meta
             DOCS,
             DIST,
             HELP,
-            SCRIPT
+            SCRIPT,
+            FORMAT,
+            LINT,
+            CHECK,
+            CLEAN,
+            INSTALL
         };
 
         /**
