@@ -30,6 +30,20 @@ namespace meta
         };
 
         /**
+         * @brief Finite list of project statuses.
+         */
+        enum class status_t
+        {
+            Development,
+            Alpha,
+            Beta,
+            Stable,
+            Maintenance,
+            Deprecated,
+            Archived
+        };
+
+        /**
          * @brief Name of the project.
          */
         std::string name;
@@ -48,6 +62,11 @@ namespace meta
          * @brief Type of the project.
          */
         type_t type;
+
+        /**
+         * @brief Status of the project.
+         */
+        std::optional<status_t> status;
 
         /**
          * @brief Optional version information of the project.
