@@ -4,6 +4,7 @@
 
 #include <command.hpp> // command_t, command_t::type_t
 
+#define EXCEPTION_IMPLEMENTATION
 #define EXCEPTIONS_IMPLEMENTATION
 #include "..\build\Kada\lib\cpp\exceptions.hpp" // polutils::ValueError
 
