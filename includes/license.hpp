@@ -1,5 +1,5 @@
-#ifndef LICENSE_HPP_
-#define LICENSE_HPP_
+#ifndef LICENSE_HPP
+#define LICENSE_HPP
 
 #include <string> // std::string
 
@@ -45,4 +45,4 @@ namespace meta
     };
 }
 
-#endif // LICENSE_HPP_
+#endif // LICENSE_HPP

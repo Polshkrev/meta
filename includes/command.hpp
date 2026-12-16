@@ -1,5 +1,5 @@
-#ifndef COMMAND_HPP_
-#define COMMAND_HPP_
+#ifndef COMMAND_HPP
+#define COMMAND_HPP
 
 #include <string> // std::string
 #include <vector> // std::vector
@@ -126,4 +126,4 @@ namespace meta
 }
 
 
-#endif // COMMAND_HPP_
+#endif // COMMAND_HPP

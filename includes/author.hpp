@@ -1,5 +1,5 @@
-#ifndef AUTHOR_HPP_
-#define AUTHOR_HPP_
+#ifndef AUTHOR_HPP
+#define AUTHOR_HPP
 
 #include <string> // std::string
 #include <optional> // std::optional
@@ -23,4 +23,4 @@ namespace meta
     };
 }
 
-#endif // AUTHOR_HPP_
+#endif // AUTHOR_HPP

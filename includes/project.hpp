@@ -1,5 +1,5 @@
-#ifndef PROJECT_HPP_
-#define PROJECT_HPP_
+#ifndef PROJECT_HPP
+#define PROJECT_HPP
 
 #include <string> // std::string
 #include <optional> // std::optional
@@ -75,4 +75,4 @@ namespace meta
     };
 }
 
-#endif // PROJECT_HPP_
+#endif // PROJECT_HPP

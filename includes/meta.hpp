@@ -1,5 +1,5 @@
-#ifndef META_HPP_
-#define META_HPP_
+#ifndef META_HPP
+#define META_HPP
 
 #include <cstdint> // std::uint8_t
 
@@ -47,4 +47,4 @@ namespace meta
     exit_code_t run(const programme_t &programme, bool async, int argc, const char **argv);
 }
 
-#endif // META_HPP_
+#endif // META_HPP

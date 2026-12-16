@@ -1,5 +1,5 @@
-#ifndef PROGRAMME_HPP_
-#define PROGRAMME_HPP_
+#ifndef PROGRAMME_HPP
+#define PROGRAMME_HPP
 
 #include <project.hpp> // meta::project_t
 #include <license.hpp> // meta::license_t
@@ -89,4 +89,4 @@ namespace meta
      */
     std::vector<std::string_view> intents(std::span<command_t::type_t> values);
 }
-#endif // PROGRAMME_HPP_
+#endif // PROGRAMME_HPP
