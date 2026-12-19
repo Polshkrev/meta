@@ -145,7 +145,7 @@ namespace meta
      */
     std::optional<std::string_view> command_t::at(std::size_t index) const noexcept
     {
-        if (size() == 0) return std::nullopt;
+        if (__items.size() == 0) return std::nullopt;
         return __items.at(index);
     }
 
@@ -171,9 +171,11 @@ namespace meta
     /**
      * @brief Obtain the first element or executable of the command.
      * @returns A view into the first element of the command.
+     * @retval If the command is empty, `std::nullopt` is returned.
      */
-    std::string_view command_t::head(void) const noexcept
+    std::optional<std::string_view> command_t::head(void) const noexcept
     {
+        if (__items.size() == 0) return std::nullopt;
         return __items.at(0);
     }
 
@@ -184,7 +186,7 @@ namespace meta
     std::string command_t::arguments(void) const noexcept
     {
         if (__items.size() <= 1) return std::string();
-        return _flatten(std::vector<std::string>(__items.begin() + 1, __items.end()), ' ');
+        return _flatten({__items.cbegin() + 1, __items.cend()}, ' ');
     }
 
     /**

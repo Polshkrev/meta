@@ -92,8 +92,9 @@ namespace meta
         /**
          * @brief Obtain the first element or executable of the command.
          * @returns A view into the first element of the command.
+         * @retval If the command is empty, `std::nullopt` is returned.
          */
-        std::string_view head(void) const noexcept;
+        std::optional<std::string_view> head(void) const noexcept;
 
         /**
          * @brief Obtain all the arguments of the command without the executable.

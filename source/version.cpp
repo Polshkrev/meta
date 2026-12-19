@@ -1,5 +1,7 @@
 #include <version.hpp>
 
+#include <istream> // std::istream
+#include <ostream> // std::ostream
 #include <sstream> // std::stringstream
 
 #include <stdexcept> // std::overflow_error, std::underflow_error, std::runtime_error, std::logic_error

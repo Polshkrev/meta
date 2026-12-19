@@ -1,11 +1,13 @@
 #ifndef VERSION_HPP
 #define VERSION_HPP
 
-#include <string> // std::string
-#include <istream> // std::istream
-#include <ostream> // std::ostream
-#include <optional> // std::optional
 #include <cstdint> // std::uint8_t, std::uint16_t, UINT8_MAX
+
+#include <string> // std::string
+
+#include <iosfwd> // std::istream, std::ostream
+
+#include <optional> // std::optional
 
 namespace meta
 {

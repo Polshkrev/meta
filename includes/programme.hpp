@@ -5,12 +5,13 @@
 #include <license.hpp> // meta::license_t
 #include <author.hpp> // meta::author_t
 
-#include <span> // std::span
-#include <string> // std::string
-#include <vector> // std::vector
-#include <optional> // std::optional
 #include <string_view> // std::string_view
+#include <string> // std::string
+#include <span> // std::span
+#include <vector> // std::vector
 #include <unordered_map> // std::unordered_map
+
+#include <optional> // std::optional
 
 namespace meta
 {
