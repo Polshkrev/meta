@@ -63,16 +63,17 @@ namespace meta
         {
             throw polutils::ValueError("The given intent is not mapped to a string representation.");
         }
-        else if (!__string_commands.contains(__command_strings.at(intent)))
+        std::string_view intent_view = __command_strings.at(intent);
+        if (!__string_commands.contains(intent_view))
         {
             throw polutils::ValueError("The given intent is not defined.");
         }
-        else if (!value.contains(std::string(__command_strings.at(intent))))
+        const std::string &intent_string = std::string(intent_view);
+        if (!value.contains(intent_string))
         {
-            throw polutils::ValueError("'%s' is not defined for the programme: '%s'.", __command_strings.at(intent).data(), project.name.c_str());
+            throw polutils::ValueError("'%s' is not defined for the programme: '%s'.", intent_view.data(), project.name.c_str());
         }
-        std::string_view intent_string = __command_strings.at(intent);
-        std::vector<std::string> values = value.at(std::string(intent_string));
+        std::vector<std::string> values = value.at(intent_string);
         return command_t(intent, values);
     }
 
@@ -81,10 +82,10 @@ namespace meta
      * @returns A vector of string representations of the commands stored within the programme.
      * @returns If no commands have been defined for the programme, an empty vector of strings is returned.
      */
-    std::vector<std::string> programme_t::available_commands(void) const noexcept
+    std::vector<std::string_view> programme_t::available_commands(void) const noexcept
     {
-        if (!commands) return std::vector<std::string>();
-        std::vector<std::string> result = std::vector<std::string>();
+        if (!commands) return std::vector<std::string_view>();
+        std::vector<std::string_view> result = std::vector<std::string_view>();
         result.reserve(commands->size());
         std::unordered_map<std::string, std::vector<std::string>>::const_iterator iterator;
         for (iterator = commands->cbegin(); iterator != commands->cend(); ++iterator)
@@ -105,7 +106,7 @@ namespace meta
         if (values.empty()) return std::vector<std::string_view>();
         std::vector<std::string_view> result = std::vector<std::string_view>();
         result.reserve(values.size());
-        for (const command_t::type_t &value : values)
+        for (command_t::type_t value : values)
         {
             result.push_back(__command_strings.at(value));
         }
@@ -124,7 +125,8 @@ namespace meta
         result.reserve(argc);
         for (int index = 0; index < argc; ++index)
         {
-            result.push_back(__string_commands.at(std::string(argv[index])));
+            const char *argument = argv[index];
+            result.push_back(__string_commands.at(argument));
         }
         return result;
     }

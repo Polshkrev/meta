@@ -71,7 +71,7 @@ namespace meta
          * @returns A vector of non-owning string representations of the commands stored within the programme.
          * @returns If no commands have been defined for the programme, an empty vector of strings is returned.
          */
-        std::vector<std::string> available_commands(void) const noexcept;
+        std::vector<std::string_view> available_commands(void) const noexcept;
     };
 
     /**
