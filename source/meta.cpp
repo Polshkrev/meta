@@ -12,7 +12,7 @@ namespace
      * @brief Determine if any of the given needle values are contained within the haystack.
      * @returns True if any of the given needle values are contained within the haystack, else false.
      */
-    bool __contains_intent(std::span<std::string_view> needle, std::span<std::string> haystack)
+    bool __contains_intent(std::span<std::string_view> needle, std::span<std::string_view> haystack)
     {
         for (std::size_t i = 0; i < needle.size(); ++i)
         {
@@ -35,7 +35,7 @@ namespace
     {
         for (meta::command_t::type_t intent : intents)
         {
-            meta::command_t command = programme.command(intent);
+            const meta::command_t &command = programme.command(intent);
             process_t process = command.run_async();
             result.push_back(process);
         }
@@ -55,43 +55,13 @@ namespace
     {
         for (meta::command_t::type_t intent : intents)
         {
-            meta::command_t command = programme.command(intent);
+            const meta::command_t &command = programme.command(intent);
             process_t process = command.run_async();
-            if (!process_wait(process)) return false;
+            bool waited = process_wait(process);
+            bool closed = process_close(process);
+            if (!waited || !closed) return false;
         }
         return true;
-    }
-
-    /**
-     * @brief Flatten the given programme's `script` command line into a result vector.
-     * @param programme View into a programme with commands to run.
-     * @param result Out parameter vector to populate with the programme commands' process handles.
-     * @exception If no commands have been defined for the programme, a `ValueError` is thrown.
-     * @exception If the given programme's command intent does not have a string representation, a `ValueError` is thrown.
-     * @exception If the given programme's command intent can not be reflected, a `ValueError` is thrown.
-     * @exception If the given programme's command intent has not been defined within the programme, a `ValueError` is thrown.
-     */
-    void __handle_script_async(const meta::programme_t &programme, std::vector<process_t> &result)
-    {
-        
-        meta::command_t command = programme.command(meta::command_t::type_t::SCRIPT);
-        process_t process = command.run_async();
-        result.push_back(process);
-    }
-
-    /**
-     * @brief Flatten the given programme's `script` command line.
-     * @param programme View into a programme with commands to run.
-     * @returns True if any of the programme's commands complete successfully, else false.
-     * @exception If no commands have been defined for the programme, a `ValueError` is thrown.
-     * @exception If the given programme's command intent does not have a string representation, a `ValueError` is thrown.
-     * @exception If the given programme's command intent can not be reflected, a `ValueError` is thrown.
-     * @exception If the given programme's command intent has not been defined within the programme, a `ValueError` is thrown.
-     */
-    bool __handle_script(const meta::programme_t &programme)
-    {
-        meta::command_t command = programme.command(meta::command_t::type_t::SCRIPT);
-        return process_wait(command.run_async());
     }
 
     /**
@@ -103,7 +73,7 @@ namespace
      */
     void __validate_intents(const meta::programme_t &programme, std::span<meta::command_t::type_t> intents)
     {
-        std::vector<std::string> commands = programme.available_commands();
+        std::vector<std::string_view> commands = programme.available_commands();
         const std::string &name = programme.project.name;
         if (intents.empty()) return;
         else if (commands.empty())
@@ -111,8 +81,9 @@ namespace
             throw std::runtime_error("No commands have been defined for '" + name + "'.");
         }
         std::vector<std::string_view> intent_values = meta::intents(intents);
+        std::span<std::string_view> commands_view = std::span<std::string_view>(commands.data(), commands.size());
         if (__contains_intent(intent_values, commands)) return;
-        throw std::runtime_error("An unknown intent has been passed to '" + name + "'.\nAvailable Commands: " + meta::available_commands(commands));
+        throw std::runtime_error("An unknown intent has been passed to '" + name + "'.\nAvailable Commands: " + meta::available_commands(commands_view));
     }
 
     /**
@@ -127,14 +98,12 @@ namespace
      */
     std::vector<process_t> __run_intents_async(const meta::programme_t &programme, std::span<meta::command_t::type_t> intents)
     {
-        std::vector<process_t> results = std::vector<process_t>();
         __validate_intents(programme, intents);
         if (intents.empty())
         {
-            __handle_script_async(programme, results);
-            results.shrink_to_fit();
-            return results;
+            return { programme.command(meta::command_t::type_t::SCRIPT).run_async() };
         }
+        std::vector<process_t> results = std::vector<process_t>();
         results.reserve(intents.size());
         __gather_intents_async(programme, intents, results);
         return results;
@@ -155,7 +124,11 @@ namespace
         __validate_intents(programme, intents);
         if (intents.empty())
         {
-            return __handle_script(programme);
+            const meta::command_t &command = programme.command(meta::command_t::type_t::SCRIPT);
+            process_t process = command.run_async();
+            bool waited = process_wait(process);
+            bool closed = process_close(process);
+            if (!waited || !closed) return false;
         }
         return __gather_intents(programme, intents);
     }
@@ -179,7 +152,9 @@ namespace
             std::vector<process_t> results = __run_intents_async(programme, intents);
             for (process_t result : results)
             {
-                if (!process_wait(result)) return false;
+                bool waited = process_wait(result);
+                bool closed = process_close(result);
+                if (!waited || !closed) return false;
             }
         }
         catch (const std::runtime_error &error)
@@ -232,7 +207,7 @@ namespace meta
      * @param commands Vector of string representations of the commands passed to the programme.
      * @returns A flattened string representation of the given string commands.
      */
-    std::string available_commands(std::span<std::string> commands)
+    std::string available_commands(std::span<std::string_view> commands)
     {
         if (commands.empty()) return "[]";
         std::stringstream buffer = std::stringstream();

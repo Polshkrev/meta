@@ -27,7 +27,7 @@ namespace meta
      * @param commands Vector of string representations of the commands passed to the programme.
      * @returns A flattened string representation of the given string commands.
      */
-    std::string available_commands(std::span<std::string> commands);
+    std::string available_commands(std::span<std::string_view> commands);
 
     /**
      * @brief Run a given programme.
