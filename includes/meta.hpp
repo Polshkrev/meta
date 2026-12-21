@@ -5,6 +5,7 @@
 
 #include <string> // std::string
 #include <span> // std::span
+
 #include <functional> // std::function
 
 #include <programme.hpp> // programme_t
@@ -20,14 +21,6 @@ namespace meta
      * @brief Standardization of an exit code for a command.
      */
     using exit_code_t = std::uint8_t;
-
-    /**
-     * @brief Reflect a programme from a given filename.
-     * @param filename Name of the file where the meta file is located.
-     * @returns A programme loaded from the given filename.
-     * @exception If the given filename can not be loaded, a `std::runtime_error` is thrown.
-     */
-    programme_t load_file(std::string_view filename);
 
     /**
      * @brief Flatten a given vector of string commands.

@@ -2,9 +2,9 @@
 
 #include <string_view> // std::string_view
 
-#include <algorithm> // std::find
+#include <sstream> // std::stringstream
 
-#include <rfl/toml.hpp> // rfl::toml::load
+#include <algorithm> // std::find
 
 namespace
 {
@@ -227,25 +227,6 @@ namespace
 
 namespace meta
 {
-    /**
-     * @brief Reflect a programme from a given filename.
-     * @param filename Name of the file where the meta file is located.
-     * @returns A programme loaded from the given filename.
-     * @exception If the given filename can not be loaded, a `std::runtime_error` is thrown.
-     */
-    programme_t load_file(std::string_view filename)
-    {
-        rfl::Result<programme_t> file = rfl::toml::load<programme_t>(filename.data());
-        try
-        {
-            return file.value();
-        }
-        catch(const std::exception &except)
-        {
-            throw std::runtime_error(except.what());
-        }
-    }
-
     /**
      * @brief Flatten a given vector of string commands.
      * @param commands Vector of string representations of the commands passed to the programme.
