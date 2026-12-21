@@ -5,6 +5,9 @@
 #define FLAG_IMPLEMENTATION
 #include "../build/Kada/lib/c/flag.h" // flag_bool, flag_parse, flag_arguments_count, flag_arguments
 
+#include <rfl/Result.hpp> // rfl::Result
+#include <rfl/toml/load.hpp> // rfl::toml::load
+
 /**
  * @brief Handle the runtime flags passed into the programme.
  * @param programme Programme from which the license and version will be accessed.
@@ -14,28 +17,35 @@
  */
 bool handle_flags(const meta::programme_t &programme, bool license, bool version)
 {
-    if (!license && !version) return true;
+    if (!license && !version) return false;
     else if (license)
     {
         std::cout << programme.license->read();
-        return false;
+        return true;
     }
     else if (version)
     {
         std::cout << programme.project.version->to_string() << "\n";
-        return false;
+        return true;
     }
-    return true;
+    return false;
 }
 
 int main(int argc, char **argv)
 {
-    const std::string &filename = "meta.toml";
-    meta::programme_t programme = meta::load_file(filename);
-    bool *async = flag_bool("async", false, "Run the programme as async.");
-    bool *license = flag_bool("l", false, "Read the license file.");
-    bool *version = flag_bool("v", false, "Display the version of the programme.");
+    const char *filename = "meta.toml";
+    const rfl::Result<meta::programme_t> &programme = rfl::toml::load<meta::programme_t>(filename);
+    if (!programme)
+    {
+        const rfl::Error &error = programme.error();
+        std::string_view string = error.what();
+        std::fprintf(stderr, "%s\n", string.data());
+        return EXIT_FAILURE;
+    }
+    const bool *async = flag_bool("async", false, "Run the programme as async.");
+    const bool *license = flag_bool("l", false, "Read the license file.");
+    const bool *version = flag_bool("v", false, "Display the version of the programme.");
     flag_parse(argc, argv);
-    if (!handle_flags(programme, *license, *version)) return EXIT_SUCCESS;
-    return meta::run(programme, *async, flag_arguments_count(), flag_arguments());
+    if (handle_flags(programme.value(), *license, *version)) return EXIT_SUCCESS;
+    return meta::run(programme.value(), *async, flag_arguments_count(), flag_arguments());
 }
