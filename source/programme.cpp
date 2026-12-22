@@ -111,6 +111,29 @@ namespace meta
     }
 
     /**
+     * @brief Read the license of the project.
+     * @returns The content of the license.
+     * @retval If the license is not defined, `std::nullopt` is returned.
+     * @retval If the license can not found, `std::nullopt` is returned.
+     */
+    std::optional<std::string> programme_t::read_license(void) const
+    {
+        if (!license) return std::nullopt;
+        return std::make_optional(license->read());
+    }
+
+    /**
+     * @brief Read the version of the project.
+     * @returns The string representation of the version.
+     * @retval If the version is not defined, `std::nullopt` is returned.
+     */
+    std::optional<std::string> programme_t::read_version(void) const
+    {
+        if (!project.version) return std::nullopt;
+        return std::make_optional(project.version->to_string());
+    }
+
+    /**
      * @brief Flatten a given vector of string commands.
      * @param commands Vector of string representations of the commands passed to the programme.
      * @returns A flattened string representation of the given string commands.

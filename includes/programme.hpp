@@ -67,6 +67,21 @@ namespace meta
         command_t command(command_t::type_t intent) const;
 
         /**
+         * @brief Read the license of the project.
+         * @returns The content of the license.
+         * @retval If the license is not defined, `std::nullopt` is returned.
+         * @retval If the license can not found, `std::nullopt` is returned.
+         */
+        std::optional<std::string> read_license(void) const;
+
+        /**
+         * @brief Read the version of the project.
+         * @returns The string representation of the version.
+         * @retval If the version is not defined, `std::nullopt` is returned.
+         */
+        std::optional<std::string> read_version(void) const;
+
+        /**
          * @brief Obtain the available commands stored within the programme.
          * @returns A vector of non-owning string representations of the commands stored within the programme.
          * @retval If no commands have been defined for the programme, an `empty` vector of strings is returned.
