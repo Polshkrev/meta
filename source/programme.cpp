@@ -2,7 +2,9 @@
 
 #include <span> // std::span
 
-#include <command.hpp> // command_t, command_t::type_t
+#include <sstream> // std::stringstream
+
+#include <command.hpp> // command_t
 
 #define EXCEPTION_IMPLEMENTATION
 #define EXCEPTIONS_IMPLEMENTATION
@@ -23,6 +25,11 @@ namespace
         {"dist", meta::command_t::type_t::DIST},
         {"help", meta::command_t::type_t::HELP},
         {"script", meta::command_t::type_t::SCRIPT},
+        {"format", meta::command_t::type_t::FORMAT},
+        {"lint", meta::command_t::type_t::LINT},
+        {"check", meta::command_t::type_t::CHECK},
+        {"clean", meta::command_t::type_t::CLEAN},
+        {"install", meta::command_t::type_t::INSTALL}
     };
 
     /**
@@ -38,6 +45,11 @@ namespace
         {meta::command_t::type_t::DIST, "dist"},
         {meta::command_t::type_t::HELP, "help"},
         {meta::command_t::type_t::SCRIPT, "script"},
+        {meta::command_t::type_t::FORMAT, "format"},
+        {meta::command_t::type_t::LINT, "lint"},
+        {meta::command_t::type_t::CHECK, "check"},
+        {meta::command_t::type_t::CLEAN, "clean"},
+        {meta::command_t::type_t::INSTALL, "install"}
     };
 }
 
@@ -48,9 +60,9 @@ namespace meta
      * @param intent Intent to search for the stored command within the programme.
      * @returns A command based on the given intent.
      * @exception If no commands have been defined for the programme, a `ValueError` is throw.
-     * @exception If the given intent does not have a string representation, a `ValueError` is throw.
-     * @exception If the given intent can not be reflected, a `ValueError` is throw.
-     * @exception If the given intent has not been defined within the programme, a `ValueError` is throw.
+     * @exception If the given intent does not have a string representation, a `KeyError` is thrown.
+     * @exception If the given intent can not be reflected, a `KeyError` is thrown.
+     * @exception If the given intent has not been defined within the programme, a `KeyError` is thrown.
      */
     command_t programme_t::command(command_t::type_t intent) const
     {
@@ -61,17 +73,20 @@ namespace meta
         const std::unordered_map<std::string, std::vector<std::string>> &value = commands.value();
         if (!__command_strings.contains(intent))
         {
-            throw polutils::ValueError("The given intent is not mapped to a string representation.");
+            throw polutils::KeyError("The given intent is not mapped to a string representation.");
         }
         std::string_view intent_view = __command_strings.at(intent);
         if (!__string_commands.contains(intent_view))
         {
-            throw polutils::ValueError("The given intent is not defined.");
+            throw polutils::KeyError("The given intent is not defined.");
         }
         const std::string &intent_string = std::string(intent_view);
         if (!value.contains(intent_string))
         {
-            throw polutils::ValueError("'%s' is not defined for the programme: '%s'.", intent_view.data(), project.name.c_str());
+            std::vector<std::string_view> available = available_commands();
+            std::span<std::string_view> available_view{available.data(), available.size()};
+            std::string_view available_message = meta::available_commands(available_view);
+            throw polutils::KeyError("'%s' is not defined for '%s'\nAvailable Commands: %s.", intent_view.data(), project.name.c_str(), available_message.data());
         }
         std::vector<std::string> values = value.at(intent_string);
         return command_t(intent, values);
@@ -80,7 +95,7 @@ namespace meta
     /**
      * @brief Obtain the available commands stored within the programme.
      * @returns A vector of string representations of the commands stored within the programme.
-     * @returns If no commands have been defined for the programme, an empty vector of strings is returned.
+     * @retval If no commands have been defined for the programme, an `empty` vector of strings is returned.
      */
     std::vector<std::string_view> programme_t::available_commands(void) const noexcept
     {
@@ -96,10 +111,32 @@ namespace meta
     }
 
     /**
+     * @brief Flatten a given vector of string commands.
+     * @param commands Vector of string representations of the commands passed to the programme.
+     * @returns A flattened string representation of the given string commands.
+     */
+    std::string available_commands(std::span<std::string_view> commands)
+    {
+        if (commands.empty()) return "[]";
+        std::stringstream buffer = std::stringstream();
+        buffer << "[";
+        for (std::size_t index = 0; index < commands.size(); ++index)
+        {
+            buffer << commands[index];
+            if (index != commands.size() - 1)
+            {
+                buffer << ", ";
+            }
+        }
+        buffer << "]";
+        return buffer.str();
+    }
+
+    /**
      * @brief Obtain the intents of command based on the given intents.
      * @param values Non-owning span of intent values passed to the programme.
      * @returns A vector of string representation of each of the given command type intents.
-     * @returns If the given span of intent values is empty, an empty vector of strings is returned.
+     * @retval If the given span of intent values is empty, an `empty` vector of strings is returned.
      */
     std::vector<std::string_view> intents(std::span<command_t::type_t> values)
     {
@@ -118,6 +155,7 @@ namespace meta
      * @param argc Count of the runtime arguments passed to the programme.
      * @param argv Vector of runtime arguments passed to the programme.
      * @returns A vector of command types based on the given runtime argument vector and count.
+     * @exception If any of the given arguments have not been added to the string mapping, a `KeyError` is thrown.
      */
     std::vector<command_t::type_t> intent_from_arguments(int argc, const char **argv)
     {
@@ -126,6 +164,7 @@ namespace meta
         for (int index = 0; index < argc; ++index)
         {
             const char *argument = argv[index];
+            if (!__string_commands.contains(argument)) throw polutils::KeyError("Unknown command: '%s'.", argument);
             result.push_back(__string_commands.at(argument));
         }
         return result;

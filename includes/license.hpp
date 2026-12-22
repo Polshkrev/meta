@@ -39,7 +39,7 @@ namespace meta
         /**
          * @brief Read the license file.
          * @returns The contents of the license file as a string.
-         * @exception If the license file can not be read, `std::runtime_error` is throw.
+         * @retval If the file can not be opened, an empty string is returned.
          */
         std::string read(void) const;
     };

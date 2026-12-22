@@ -70,7 +70,8 @@ namespace
      * @brief Run a given command asynchronusly.
      * @param command Command to run.
      * @returns The process identifier of the command.
-     * @returns If the command can not be run, an `INVALID_PROCESS` is returned.
+     * @retval If the command can not be run, an `INVALID_PROCESS` is returned.
+     * @retval If the process being run can not be closed, an `INVALID_PROCESS` is returned.
      */
     process_t __command_run_async(const meta::command_t &command)
     {
@@ -161,8 +162,7 @@ namespace meta
      * @brief Obtain a view to a value stored within the command at the given index.
      * @param index Index where the targeted value is located within the command.
      * @returns A view into the string stored within the command at the given index.
-     * @returns If the command is empty, or there is no data stored at the index, a `std::nullopt` is returned.
-     * @exception If the given index is outside of the bounds of the command, an `OutOfRange` error is thrown.
+     * @retval If the command is empty, or there is no data stored at the index, a `std::nullopt` is returned.
      */
     std::optional<std::string_view> command_t::at(std::size_t index) const noexcept
     {

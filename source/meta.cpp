@@ -1,25 +1,7 @@
 #include <meta.hpp>
 
-#include <string_view> // std::string_view
-
-#include <sstream> // std::stringstream
-
-#include <algorithm> // std::find
-
 namespace
 {
-    /**
-     * @brief Determine if any of the given needle values are contained within the haystack.
-     * @returns True if any of the given needle values are contained within the haystack, else false.
-     */
-    bool __contains_intent(std::span<std::string_view> needle, std::span<std::string_view> haystack)
-    {
-        for (std::size_t i = 0; i < needle.size(); ++i)
-        {
-            if (std::find(haystack.begin(), haystack.end(), needle[i]) == haystack.end()) return false;
-        }
-        return true;
-    }
 
     /**
      * @brief Flatten a given span of intents to a given result parameter.
@@ -27,9 +9,9 @@ namespace
      * @param intents Span of intents to flatten.
      * @param result Out parameter vector to populate with the programme commands' process handles.
      * @exception If no commands have been defined for the programme, a `ValueError` is thrown.
-     * @exception If the given programme's intent does not have a string representation, a `ValueError` is thrown.
-     * @exception If the given programme's intent can not be reflected, a `ValueError` is thrown.
-     * @exception If the given programme's intent has not been defined within the programme, a `ValueError` is thrown.
+     * @exception If the given programme's intent does not have a string representation, a `KeyError` is thrown.
+     * @exception If the given programme's intent can not be reflected, a `KeyError` is thrown.
+     * @exception If the given programme's intent has not been defined within the programme, a `KeyError` is thrown.
      */
     void __gather_intents_async(const meta::programme_t &programme, std::span<meta::command_t::type_t> intents, std::vector<process_t> &result)
     {
@@ -47,9 +29,9 @@ namespace
      * @param intents Span of intents to flatten.
      * @returns True if any of the programme's commands complete successfully, else false.
      * @exception If no commands have been defined for the programme, a `ValueError` is thrown.
-     * @exception If the given programme's command intent does not have a string representation, a `ValueError` is thrown.
-     * @exception If the given programme's command intent can not be reflected, a `ValueError` is thrown.
-     * @exception If the given programme's command intent has not been defined within the programme, a `ValueError` is thrown.
+     * @exception If the given programme's command intent does not have a string representation, a `KeyError` is thrown.
+     * @exception If the given programme's command intent can not be reflected, a `KeyError` is thrown.
+     * @exception If the given programme's command intent has not been defined within the programme, a `KeyError` is thrown.
      */
     bool __gather_intents(const meta::programme_t &programme, std::span<meta::command_t::type_t> intents)
     {
@@ -65,28 +47,6 @@ namespace
     }
 
     /**
-     * @brief Validate the given intent vector against the given programme's command intents.
-     * @param programme Programme to which against the given intents vector.
-     * @param intents Vector of intents to check against the programme's intents.
-     * @exception If the given programme's commands are empty, a `std::runtime_error` is thrown.
-     * @exception If an invalid intent is within the given intents vector, a `std::runtime_error` is thrown.
-     */
-    void __validate_intents(const meta::programme_t &programme, std::span<meta::command_t::type_t> intents)
-    {
-        std::vector<std::string_view> commands = programme.available_commands();
-        const std::string &name = programme.project.name;
-        if (intents.empty()) return;
-        else if (commands.empty())
-        {
-            throw std::runtime_error("No commands have been defined for '" + name + "'.");
-        }
-        std::vector<std::string_view> intent_values = meta::intents(intents);
-        std::span<std::string_view> commands_view = std::span<std::string_view>(commands.data(), commands.size());
-        if (__contains_intent(intent_values, commands)) return;
-        throw std::runtime_error("An unknown intent has been passed to '" + name + "'.\nAvailable Commands: " + meta::available_commands(commands_view));
-    }
-
-    /**
      * @brief Run the given vector of intents asynchronously.
      * @param programme Programme whose commands run asynchronously.
      * @param intents Runtime intents passed into the programme.
@@ -98,7 +58,6 @@ namespace
      */
     std::vector<process_t> __run_intents_async(const meta::programme_t &programme, std::span<meta::command_t::type_t> intents)
     {
-        __validate_intents(programme, intents);
         if (intents.empty())
         {
             return { programme.command(meta::command_t::type_t::SCRIPT).run_async() };
@@ -115,13 +74,12 @@ namespace
      * @param intents Runtime intents passed into the programme.
      * @returns True if any of the programme's commands complete successfully, else false.
      * @exception If no commands have been defined for the programme, a `ValueError` is thrown.
-     * @exception If the given programme's command intent does not have a string representation, a `ValueError` is thrown.
-     * @exception If the given programme's command intent can not be reflected, a `ValueError` is thrown.
-     * @exception If the given programme's command intent has not been defined within the programme, a `ValueError` is thrown.
+     * @exception If the given programme's command intent does not have a string representation, a `KeyError` is thrown.
+     * @exception If the given programme's command intent can not be reflected, a `KeyError` is thrown.
+     * @exception If the given programme's command intent has not been defined within the programme, a `KeyError` is thrown.
      */
     bool __run_intents(const meta::programme_t &programme, std::span<meta::command_t::type_t> intents)
     {
-        __validate_intents(programme, intents);
         if (intents.empty())
         {
             const meta::command_t &command = programme.command(meta::command_t::type_t::SCRIPT);
@@ -140,27 +98,19 @@ namespace
      * @param argv Vector of runtime arguments passed to the programme.
      * @returns True if any of the programme's commands complete successfully, else false.
      * @exception If no commands have been defined for the programme, a `ValueError` is thrown.
-     * @exception If the given programme's command intent does not have a string representation, a `ValueError` is thrown.
-     * @exception If the given programme's command intent can not be reflected, a `ValueError` is thrown.
-     * @exception If the given programme's command intent has not been defined within the programme, a `ValueError` is thrown.
+     * @exception If the given programme's command intent does not have a string representation, a `KeyError` is thrown.
+     * @exception If the given programme's command intent can not be reflected, a `KeyError` is thrown.
+     * @exception If the given programme's command intent has not been defined within the programme, a `KeyError` is thrown.
      */
     bool _run_async(const meta::programme_t &programme, int argc, const char **argv)
     {
         std::vector<meta::command_t::type_t> intents = meta::intent_from_arguments(argc, argv);
-        try
+        std::vector<process_t> results = __run_intents_async(programme, intents);
+        for (process_t result : results)
         {
-            std::vector<process_t> results = __run_intents_async(programme, intents);
-            for (process_t result : results)
-            {
-                bool waited = process_wait(result);
-                bool closed = process_close(result);
-                if (!waited || !closed) return false;
-            }
-        }
-        catch (const std::runtime_error &error)
-        {
-            std::fprintf(stderr, "RuntimeError: %s\n", error.what());
-            return false;
+            bool waited = process_wait(result);
+            bool closed = process_close(result);
+            if (!waited || !closed) return false;
         }
         return true;
     }
@@ -172,58 +122,19 @@ namespace
      * @param argv Vector of runtime arguments passed to the programme.
      * @returns True if any of the programme's commands complete successfully, else false.
      * @exception If no commands have been defined for the programme, a `ValueError` is thrown.
-     * @exception If the given programme's command intent does not have a string representation, a `ValueError` is thrown.
-     * @exception If the given programme's command intent can not be reflected, a `ValueError` is thrown.
-     * @exception If the given programme's command intent has not been defined within the programme, a `ValueError` is thrown.
+     * @exception If the given programme's command intent does not have a string representation, a `KeyError` is thrown.
+     * @exception If the given programme's command intent can not be reflected, a `KeyError` is thrown.
+     * @exception If the given programme's command intent has not been defined within the programme, a `KeyError` is thrown.
      */
     bool _run(const meta::programme_t &programme, int argc, const char **argv)
     {
         std::vector<meta::command_t::type_t> intents = meta::intent_from_arguments(argc, argv);
-        try
-        {
-            return __run_intents(programme, intents);
-        }
-        catch (const std::runtime_error &error)
-        {
-            std::fprintf(stderr, "RuntimeError: %s\n", error.what());
-            return false;
-        }
+        return __run_intents(programme, intents);
     }
-
-    /**
-     * @brief Dispatch mapping to programmatically run a mapped `runner_t` function synchronously or asynchronously.
-     */
-    static const std::unordered_map<bool, meta::runner_t> __runner_mapping =
-    {
-        {true, _run_async},
-        {false, _run}
-    };
 }
 
 namespace meta
 {
-    /**
-     * @brief Flatten a given vector of string commands.
-     * @param commands Vector of string representations of the commands passed to the programme.
-     * @returns A flattened string representation of the given string commands.
-     */
-    std::string available_commands(std::span<std::string_view> commands)
-    {
-        if (commands.empty()) return "[]";
-        std::stringstream buffer = std::stringstream();
-        buffer << "[";
-        for (std::size_t index = 0; index < commands.size(); ++index)
-        {
-            buffer << commands[index];
-            if (index != commands.size() - 1)
-            {
-                buffer << ", ";
-            }
-        }
-        buffer << "]";
-        return buffer.str();
-    }
-
     /**
      * @brief Run a given programme.
      * @param programme Programme to run.
@@ -231,10 +142,15 @@ namespace meta
      * @param argc Count of the runtime arguments passed into the programme.
      * @param argv Vector of runtime arguments passed to the programme.
      * @returns The exit code of all the commands ran by the programme.
+     * @exception If no commands have been defined for the programme, a `ValueError` is thrown.
+     * @exception If the given programme's command intent does not have a string representation, a `KeyError` is thrown.
+     * @exception If the given programme's command intent can not be reflected, a `KeyError` is thrown.
+     * @exception If the given programme's command intent has not been defined within the programme, a `KeyError` is thrown.
      */
     exit_code_t run(const meta::programme_t &programme, bool async, int argc, const char **argv)
     {
-        if (!__runner_mapping.at(async)(programme, argc, argv)) return EXIT_FAILURE;
+        meta::runner_t runner = async ? _run_async : _run;
+        if (!runner(programme, argc, argv)) return EXIT_FAILURE;
         return EXIT_SUCCESS;
     }
 }

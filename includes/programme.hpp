@@ -60,25 +60,33 @@ namespace meta
          * @param intent Intent to search for the stored command within the programme.
          * @returns A command based on the given intent.
          * @exception If no commands have been defined for the programme, a `ValueError` is throw.
-         * @exception If the given intent does not have a string representation, a `ValueError` is throw.
-         * @exception If the given intent can not be reflected, a `ValueError` is throw.
-         * @exception If the given intent has not been defined within the programme, a `ValueError` is throw.
+         * @exception If the given intent does not have a string representation, a `KeyError` is throw.
+         * @exception If the given intent can not be reflected, a `KeyError` is throw.
+         * @exception If the given intent has not been defined within the programme, a `KeyError` is throw.
          */
         command_t command(command_t::type_t intent) const;
 
         /**
          * @brief Obtain the available commands stored within the programme.
          * @returns A vector of non-owning string representations of the commands stored within the programme.
-         * @returns If no commands have been defined for the programme, an empty vector of strings is returned.
+         * @retval If no commands have been defined for the programme, an `empty` vector of strings is returned.
          */
         std::vector<std::string_view> available_commands(void) const noexcept;
     };
+
+    /**
+     * @brief Flatten a given vector of string commands.
+     * @param commands Vector of string representations of the commands passed to the programme.
+     * @returns A flattened string representation of the given string commands.
+     */
+    std::string available_commands(std::span<std::string_view> commands);
 
     /**
      * @brief Obtain a vector of command types based on the positional arguments passed into the programme.
      * @param argc Count of the runtime arguments passed to the programme.
      * @param argv Vector of runtime arguments passed to the programme.
      * @returns A vector of command types based on the given runtime argument vector and count.
+     * @exception If any of the given arguments have not been added to the string mapping, a `KeyError` is thrown.
      */
     std::vector<command_t::type_t> intent_from_arguments(int argc, const char **argv);
 
@@ -86,7 +94,7 @@ namespace meta
      * @brief Obtain the intents of command based on the given intents.
      * @param values Non-owning span of intent values passed to the programme.
      * @returns A vector of string representation of each of the given command type intents.
-     * @returns If the given span of intent values is empty, an empty vector of strings is returned.
+     * @retval If the given span of intent values is empty, an `empty` vector of strings is returned.
      */
     std::vector<std::string_view> intents(std::span<command_t::type_t> values);
 }

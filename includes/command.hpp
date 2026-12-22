@@ -4,8 +4,9 @@
 #include <string> // std::string
 #include <vector> // std::vector
 #include <span> // std::span
-#include <optional> // std::optional
 #include <string_view> // std::string_view
+
+#include <optional> // std::optional
 
 #include "../build/Kada/process.h" // process_t
 
@@ -71,8 +72,7 @@ namespace meta
          * @brief Obtain a view to a value stored within the command at the given index.
          * @param index Index where the targeted value is located within the command.
          * @returns A view into the string stored within the command at the given index.
-         * @returns If the command is empty, or there is no data stored at the index, a `std::nullopt` is returned.
-         * @exception If the given index is outside of the bounds of the command, an `OutOfRange` error is thrown.
+         * @retval If the command is empty, or there is no data stored at the index, a `std::nullopt` is returned.
          */
         std::optional<std::string_view> at(std::size_t index) const noexcept;
 
