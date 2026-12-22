@@ -1,5 +1,3 @@
-#include <iostream> // std::cout
-
 #include <meta.hpp> // meta::programme_t, meta::load_file, meta::run 
 
 #define FLAG_IMPLEMENTATION
@@ -20,12 +18,14 @@ bool handle_flags(const meta::programme_t &programme, bool license, bool version
     if (!license && !version) return false;
     else if (license)
     {
-        std::cout << programme.license->read();
+        const std::string &value = programme.read_license().value_or("");
+        std::printf("%s", value.c_str());
         return true;
     }
     else if (version)
     {
-        std::cout << programme.project.version->to_string() << "\n";
+        const std::string &value = programme.read_version().value_or("");
+        std::printf("%s\n", value.c_str());
         return true;
     }
     return false;
